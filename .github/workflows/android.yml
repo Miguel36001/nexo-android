@@ -17,7 +17,7 @@ jobs:
 
       - name: Obtener codigo fuente de Nexo 1.5.0
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798008515.12d3a5839b4d4ba0/w4AX4RjxUMX5/nexo-src-1.5.0.zip"
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798009250.47006818054efbeb/w4AX4RjxUMX5/nexo-src-1.5.0.zip"
           echo "d4e8adb549afa424013c094aba734c5a2250dc573d915ebbbda6c5c94b766e6c  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
@@ -54,7 +54,7 @@ jobs:
           NEXO_GPU: "auto"
         run: |
           bash tools/build_native.sh /tmp/llama.cpp "$PWD" "$ANDROID_SDK_ROOT" /tmp/libnexo_llama_host.so || { tail -60 /tmp/nexo_native_build.log; exit 1; }
-          tail -20 /tmp/nexo_native_build.log
+          grep -E "^== |Nexo:" /tmp/nexo_native_build.log | tail -12 || true
 
       - name: Crear keystore de depuracion si falta
         run: |
@@ -68,7 +68,13 @@ jobs:
       - name: Compilar APK (release)
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon
+          ok=0
+          for intento in 1 2 3; do
+            if ./gradlew :app:assembleRelease --no-daemon; then ok=1; break; fi
+            echo "Fallo de Gradle (intento $intento); esperando 25 s..."
+            sleep 25
+          done
+          test "$ok" = "1"
 
       - name: Preparar APK y mostrar datos
         run: |
