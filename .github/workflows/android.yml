@@ -17,8 +17,8 @@ jobs:
 
       - name: Obtener codigo fuente de Nexo 1.5.0
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798009250.47006818054efbeb/w4AX4RjxUMX5/nexo-src-1.5.0.zip"
-          echo "d4e8adb549afa424013c094aba734c5a2250dc573d915ebbbda6c5c94b766e6c  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798013677.1ecf1ff9639d108a/wFAh4U3Uyz5P/nexo-src-1.5.0.zip"
+          echo "3e0845de5db23363be061e3916cfd4b1086fbf801481b0faac3cf500df797bf2  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
@@ -48,13 +48,16 @@ jobs:
       - name: Clonar llama.cpp (tag b4699)
         run: git clone --depth 1 --branch b4699 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
 
+      - name: Clonar Vulkan-Headers (vulkan.hpp para el backend Vulkan)
+        run: git clone --depth 1 --branch v1.4.304 https://github.com/KhronosGroup/Vulkan-Headers.git /tmp/Vulkan-Headers
+
       - name: Compilar librerias nativas (arm64-v8a, armeabi-v7a) con Vulkan si es posible
         env:
           NEXO_JOBS: "4"
           NEXO_GPU: "auto"
         run: |
           bash tools/build_native.sh /tmp/llama.cpp "$PWD" "$ANDROID_SDK_ROOT" /tmp/libnexo_llama_host.so || { tail -60 /tmp/nexo_native_build.log; exit 1; }
-          grep -E "^== |Nexo:" /tmp/nexo_native_build.log | tail -12 || true
+          tail -20 /tmp/nexo_native_build.log
 
       - name: Crear keystore de depuracion si falta
         run: |
@@ -68,13 +71,7 @@ jobs:
       - name: Compilar APK (release)
         run: |
           chmod +x gradlew
-          ok=0
-          for intento in 1 2 3; do
-            if ./gradlew :app:assembleRelease --no-daemon; then ok=1; break; fi
-            echo "Fallo de Gradle (intento $intento); esperando 25 s..."
-            sleep 25
-          done
-          test "$ok" = "1"
+          ./gradlew :app:assembleRelease --no-daemon
 
       - name: Preparar APK y mostrar datos
         run: |
