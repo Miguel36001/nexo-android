@@ -19,8 +19,9 @@ jobs:
         run: |
           curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798004823.bdf51fc93a527da4/w7AL4St6TLar/nexo-src.zip"
           echo "fb42ec292b089a81fca6e9dafddb52c4a82a60745816b71c544a2ac5b41a2b0e  /tmp/nexo-src.zip" | sha256sum -c -
-          unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git/*"
-          test -f gradlew && test -f app/build.gradle.kts
+          unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
+          test -d .git && test -f gradlew && test -f app/build.gradle.kts
+          sed -i 's/ -j2 / -j"${NEXO_JOBS:-2}" /g' tools/build_native.sh
 
       - uses: actions/setup-java@v4
         with:
