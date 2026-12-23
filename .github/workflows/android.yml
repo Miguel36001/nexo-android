@@ -11,17 +11,22 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener codigo fuente de Nexo 1.0.0
+      - name: Obtener codigo fuente de Nexo 1.5.0
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798005406.66560e972c6f3de7/w7AL4St6TLar/nexo-src.zip"
-          echo "fb42ec292b089a81fca6e9dafddb52c4a82a60745816b71c544a2ac5b41a2b0e  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798008515.12d3a5839b4d4ba0/w4AX4RjxUMX5/nexo-src-1.5.0.zip"
+          echo "d4e8adb549afa424013c094aba734c5a2250dc573d915ebbbda6c5c94b766e6c  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
-          sed -i 's/ -j2 / -j"${NEXO_JOBS:-2}" /g' tools/build_native.sh
+
+      - name: Instalar glslc (para compilar Vulkan; opcional)
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq glslc || true
+          command -v glslc && glslc --version | head -1 || echo "glslc no disponible: se compilara solo CPU"
 
       - uses: actions/setup-java@v4
         with:
@@ -43,10 +48,13 @@ jobs:
       - name: Clonar llama.cpp (tag b4699)
         run: git clone --depth 1 --branch b4699 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
 
-      - name: Compilar librerias nativas (arm64-v8a, armeabi-v7a)
+      - name: Compilar librerias nativas (arm64-v8a, armeabi-v7a) con Vulkan si es posible
         env:
           NEXO_JOBS: "4"
-        run: bash tools/build_native.sh /tmp/llama.cpp "$PWD" "$ANDROID_SDK_ROOT" /tmp/libnexo_llama_host.so
+          NEXO_GPU: "auto"
+        run: |
+          bash tools/build_native.sh /tmp/llama.cpp "$PWD" "$ANDROID_SDK_ROOT" /tmp/libnexo_llama_host.so || { tail -60 /tmp/nexo_native_build.log; exit 1; }
+          tail -20 /tmp/nexo_native_build.log
 
       - name: Crear keystore de depuracion si falta
         run: |
@@ -64,13 +72,13 @@ jobs:
 
       - name: Preparar APK y mostrar datos
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Nexo-1.0.0.apk
-          ls -l Nexo-1.0.0.apk
-          sha256sum Nexo-1.0.0.apk
+          cp app/build/outputs/apk/release/app-release.apk Nexo-1.5.0.apk
+          ls -l Nexo-1.5.0.apk
+          sha256sum Nexo-1.5.0.apk
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nexo-1.0.0-apk
-          path: Nexo-1.0.0.apk
+          name: Nexo-1.5.0-apk
+          path: Nexo-1.5.0.apk
           if-no-files-found: error
