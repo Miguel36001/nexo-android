@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener codigo fuente de Nexo 1.5.0
+      - name: Obtener codigo fuente de Nexo 1.5.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798013677.1ecf1ff9639d108a/wFAh4U3Uyz5P/nexo-src-1.5.0.zip"
-          echo "3e0845de5db23363be061e3916cfd4b1086fbf801481b0faac3cf500df797bf2  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798074291.dd1d513a7233647e/wNAQmdnHuQEr/nexo-src-1.5.1.zip"
+          echo "1d975df2ed54b4e38762dc23da2b7c8f1681a397bc73bc1121b2d67fd0dcd6ea  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
@@ -75,13 +75,21 @@ jobs:
 
       - name: Preparar APK y mostrar datos
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Nexo-1.5.0.apk
-          ls -l Nexo-1.5.0.apk
-          sha256sum Nexo-1.5.0.apk
+          cp app/build/outputs/apk/release/app-release.apk Nexo-1.5.1.apk
+          ls -l Nexo-1.5.1.apk
+          sha256sum Nexo-1.5.1.apk
 
-      - name: Subir APK
+      - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Nexo-1.5.0-apk
-          path: Nexo-1.5.0.apk
+          name: Nexo-1.5.1-apk
+          path: Nexo-1.5.1.apk
           if-no-files-found: error
+
+      - name: Adjuntar APK a la release v1.5.1 (descarga permanente)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.5.1 --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload v1.5.1 Nexo-1.5.1.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view v1.5.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
