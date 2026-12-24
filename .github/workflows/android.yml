@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener codigo fuente de Nexo 1.5.1
+      - name: Obtener codigo fuente de Nexo 1.6.0
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798075669.1c703b5d297e8792/wmABmJMKyBy4/nexo-src-1.5.1.zip"
-          echo "58f4f598b3df61e36e5c63033362eb65129ce7170f589d1462908cba86f3b8cd  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798141166.25182b5c2a8d4f06/w0ADPMM9L4MN/nexo-src-1.6.0.zip"
+          echo "8315713cb8d1614ccdf0a21f1810d2d335771c49f1785dfee6107253a42cc4d3  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
@@ -68,34 +68,34 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           fi
 
-      - name: Compilar APK (release)
+      - name: Compilar APK (release) y ejecutar pruebas
         run: |
           chmod +x gradlew
           ok=0
           for intento in 1 2 3; do
             echo "Intento $intento de 3"
-            if ./gradlew :app:assembleRelease --no-daemon; then ok=1; break; fi
+            if ./gradlew :app:assembleRelease :app:testReleaseUnitTest --no-daemon; then ok=1; break; fi
             sleep 30
           done
           test "$ok" = "1"
 
       - name: Preparar APK y mostrar datos
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Nexo-1.5.1.apk
-          ls -l Nexo-1.5.1.apk
-          sha256sum Nexo-1.5.1.apk
+          cp app/build/outputs/apk/release/app-release.apk Nexo-1.6.0.apk
+          ls -l Nexo-1.6.0.apk
+          sha256sum Nexo-1.6.0.apk
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Nexo-1.5.1-apk
-          path: Nexo-1.5.1.apk
+          name: Nexo-1.6.0-apk
+          path: Nexo-1.6.0.apk
           if-no-files-found: error
 
-      - name: Adjuntar APK a la release v1.5.1 (descarga permanente)
+      - name: Adjuntar APK a la release v1.6.0 (descarga permanente)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.5.1 --repo "$GITHUB_REPOSITORY" > /dev/null
-          gh release upload v1.5.1 Nexo-1.5.1.apk --repo "$GITHUB_REPOSITORY" --clobber
-          gh release view v1.5.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload v1.6.0 Nexo-1.6.0.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
