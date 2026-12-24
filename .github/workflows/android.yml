@@ -17,8 +17,8 @@ jobs:
 
       - name: Obtener codigo fuente de Nexo 1.5.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798074291.dd1d513a7233647e/wNAQmdnHuQEr/nexo-src-1.5.1.zip"
-          echo "1d975df2ed54b4e38762dc23da2b7c8f1681a397bc73bc1121b2d67fd0dcd6ea  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798075669.1c703b5d297e8792/wmABmJMKyBy4/nexo-src-1.5.1.zip"
+          echo "58f4f598b3df61e36e5c63033362eb65129ce7170f589d1462908cba86f3b8cd  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
@@ -71,7 +71,13 @@ jobs:
       - name: Compilar APK (release)
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon
+          ok=0
+          for intento in 1 2 3; do
+            echo "Intento $intento de 3"
+            if ./gradlew :app:assembleRelease --no-daemon; then ok=1; break; fi
+            sleep 30
+          done
+          test "$ok" = "1"
 
       - name: Preparar APK y mostrar datos
         run: |
