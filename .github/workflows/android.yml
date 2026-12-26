@@ -17,8 +17,8 @@ jobs:
 
       - name: Obtener codigo fuente de Nexo 1.6.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798301415.865c9551f767efd2/wwAwN8aVBTl8/nexo-src-1.6.1.zip"
-          echo "c2946db599ed85bcfe6f04df141df229dfc4ec9bb1c16e499b3472b0e8fd902b  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798301587.8b384d6697433f0d/wUAWNRaeppnx/nexo-src-1.6.1.zip"
+          echo "49ed79e84dae4be947add2a48b16e289832153c9643de210bf8fda35c093ac59  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
