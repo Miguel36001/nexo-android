@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener codigo fuente de Nexo 1.6.0
+      - name: Obtener codigo fuente de Nexo 1.6.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798141166.25182b5c2a8d4f06/w0ADPMM9L4MN/nexo-src-1.6.0.zip"
-          echo "8315713cb8d1614ccdf0a21f1810d2d335771c49f1785dfee6107253a42cc4d3  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798301415.865c9551f767efd2/wwAwN8aVBTl8/nexo-src-1.6.1.zip"
+          echo "c2946db599ed85bcfe6f04df141df229dfc4ec9bb1c16e499b3472b0e8fd902b  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts
 
@@ -81,21 +81,21 @@ jobs:
 
       - name: Preparar APK y mostrar datos
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Nexo-1.6.0.apk
-          ls -l Nexo-1.6.0.apk
-          sha256sum Nexo-1.6.0.apk
+          cp app/build/outputs/apk/release/app-release.apk Nexo-1.6.1.apk
+          ls -l Nexo-1.6.1.apk
+          sha256sum Nexo-1.6.1.apk
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Nexo-1.6.0-apk
-          path: Nexo-1.6.0.apk
+          name: Nexo-1.6.1-apk
+          path: Nexo-1.6.1.apk
           if-no-files-found: error
 
-      - name: Adjuntar APK a la release v1.6.0 (descarga permanente)
+      - name: Adjuntar APK a la release v1.6.1 (descarga permanente)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" > /dev/null
-          gh release upload v1.6.0 Nexo-1.6.0.apk --repo "$GITHUB_REPOSITORY" --clobber
-          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload v1.6.1 Nexo-1.6.1.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
