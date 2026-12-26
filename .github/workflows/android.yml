@@ -17,10 +17,10 @@ jobs:
 
       - name: Obtener codigo fuente de Nexo 1.6.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798301587.8b384d6697433f0d/wUAWNRaeppnx/nexo-src-1.6.1.zip"
-          echo "49ed79e84dae4be947add2a48b16e289832153c9643de210bf8fda35c093ac59  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798301964.7189a63f13d320bd/wKASNgvS0bYU/nexo-src-1.6.1.zip"
+          echo "0fe8377e474f3da1bc272dc7307417830a1abab6e37b445a87924cc643dfa5b5  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
-          test -d .git && test -f gradlew && test -f app/build.gradle.kts
+          test -d .git && test -f gradlew && test -f app/build.gradle.kts && test -f native/CMakeLists.txt
 
       - name: Instalar glslc (para compilar Vulkan; opcional)
         run: |
@@ -58,6 +58,8 @@ jobs:
         run: |
           bash tools/build_native.sh /tmp/llama.cpp "$PWD" "$ANDROID_SDK_ROOT" /tmp/libnexo_llama_host.so || { tail -60 /tmp/nexo_native_build.log; exit 1; }
           tail -20 /tmp/nexo_native_build.log
+          test -f app/src/main/jniLibs/arm64-v8a/libnexo_llama.so || { tail -80 /tmp/nexo_native_build.log; exit 1; }
+          test -f app/src/main/jniLibs/armeabi-v7a/libnexo_llama.so || { tail -80 /tmp/nexo_native_build.log; exit 1; }
 
       - name: Crear keystore de depuracion si falta
         run: |
@@ -84,6 +86,8 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk Nexo-1.6.1.apk
           ls -l Nexo-1.6.1.apk
           sha256sum Nexo-1.6.1.apk
+          unzip -l Nexo-1.6.1.apk | grep -q "lib/arm64-v8a/libnexo_llama.so"
+          unzip -l Nexo-1.6.1.apk | grep -q "lib/armeabi-v7a/libnexo_llama.so"
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
