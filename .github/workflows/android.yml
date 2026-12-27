@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener codigo fuente de Nexo 1.7.0
+      - name: Obtener codigo fuente de Nexo 1.7.1
         run: |
-          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798308187.34f57d42b16b56ad/wzAGNIzW6rM5/nexo-src-1.7.0.zip"
-          echo "0afe376d2b594264f12b345a89a3e3d43c2735976917978cbe5105bb45f956f2  /tmp/nexo-src.zip" | sha256sum -c -
+          curl -fsSL -o /tmp/nexo-src.zip "https://tmpfiles.org/dl/1798343386.57641a115a144cac/wUA4xg6YbDYY/nexo-src-1.7.1.zip"
+          echo "264facaf18715c726e86f01eca3f519152bdc0e7c69621a355202af3578b61b8  /tmp/nexo-src.zip" | sha256sum -c -
           unzip -q -o /tmp/nexo-src.zip -d "$PWD" -x ".git"
           test -d .git && test -f gradlew && test -f app/build.gradle.kts && test -f native/CMakeLists.txt
 
@@ -83,23 +83,23 @@ jobs:
 
       - name: Preparar APK y mostrar datos
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Nexo-1.7.0.apk
-          ls -l Nexo-1.7.0.apk
-          sha256sum Nexo-1.7.0.apk
-          unzip -l Nexo-1.7.0.apk | grep -q "lib/arm64-v8a/libnexo_llama.so"
-          unzip -l Nexo-1.7.0.apk | grep -q "lib/armeabi-v7a/libnexo_llama.so"
+          cp app/build/outputs/apk/release/app-release.apk Nexo-1.7.1.apk
+          ls -l Nexo-1.7.1.apk
+          sha256sum Nexo-1.7.1.apk
+          unzip -l Nexo-1.7.1.apk | grep -q "lib/arm64-v8a/libnexo_llama.so"
+          unzip -l Nexo-1.7.1.apk | grep -q "lib/armeabi-v7a/libnexo_llama.so"
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Nexo-1.7.0-apk
-          path: Nexo-1.7.0.apk
+          name: Nexo-1.7.1-apk
+          path: Nexo-1.7.1.apk
           if-no-files-found: error
 
-      - name: Adjuntar APK a la release v1.7.0 (descarga permanente)
+      - name: Adjuntar APK a la release v1.7.1 (descarga permanente)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.7.0 --repo "$GITHUB_REPOSITORY" > /dev/null
-          gh release upload v1.7.0 Nexo-1.7.0.apk --repo "$GITHUB_REPOSITORY" --clobber
-          gh release view v1.7.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          gh release view v1.7.1 --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload v1.7.1 Nexo-1.7.1.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view v1.7.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
